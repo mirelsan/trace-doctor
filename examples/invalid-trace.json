@@ -1,0 +1,76 @@
+{
+    "resourceSpans": [
+        {
+            "scopeSpans": [
+                {
+                    "spans": [
+                        {
+                            "attributes": [
+                                {
+                                    "key": "gen_ai.operation.name",
+                                    "value": {
+                                        "stringValue": "chat"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.request.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.output.messages",
+                                    "value": {
+                                        "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"name\":\"search\"}],\"finish_reason\":\"toolUse\"}]"
+                                    }
+                                },
+                                {
+                                    "key": "hermes.cost.usage",
+                                    "value": {
+                                        "doubleValue": 0.0042
+                                    }
+                                },
+                                {
+                                    "key": "hermes.cost.status",
+                                    "value": {
+                                        "stringValue": "estimated"
+                                    }
+                                }
+                            ],
+                            "name": "chat demo-model",
+                            "parentSpanId": "9999999999999999",
+                            "spanId": "aaaaaaaaaaaaaaaa",
+                            "traceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                        },
+                        {
+                            "attributes": [
+                                {
+                                    "key": "gen_ai.operation.name",
+                                    "value": {
+                                        "stringValue": "execute_tool"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.tool.name",
+                                    "value": {
+                                        "stringValue": "search"
+                                    }
+                                },
+                                {
+                                    "key": "agent.approval.wait_ms",
+                                    "value": {
+                                        "intValue": "80700"
+                                    }
+                                }
+                            ],
+                            "name": "execute_tool search",
+                            "parentSpanId": "aaaaaaaaaaaaaaaa",
+                            "spanId": "bbbbbbbbbbbbbbbb",
+                            "traceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
