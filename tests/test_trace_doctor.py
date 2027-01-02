@@ -47,6 +47,7 @@ class RuleTests(unittest.TestCase):
                 "finish-reason-invalid",
                 "tool-call-id-missing",
                 "cost-attribute-unreadable",
+                "cache-read-exceeds-input-tokens",
                 "orphan-span",
                 "approval-wait-mixed-with-execution",
             }.issubset(found)
@@ -92,6 +93,28 @@ class RuleTests(unittest.TestCase):
         ]
         found = rules(check_spans(parse_spans(json.dumps(payload))))
         self.assertEqual(found, {"tool-name-missing", "cost-not-numeric"})
+
+    def test_cache_read_tokens_cannot_exceed_input_tokens(self):
+        def payload(total, cached):
+            attributes = {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.response.finish_reasons": ["stop"],
+            }
+            if total is not None:
+                attributes["gen_ai.usage.input_tokens"] = total
+            if cached is not None:
+                attributes["gen_ai.usage.cache_read.input_tokens"] = cached
+            return [{"name": "chat demo", "spanId": "1", "attributes": attributes}]
+
+        findings = check_spans(parse_spans(json.dumps(payload(100, 150))))
+        self.assertEqual(
+            [(f.rule, f.severity) for f in findings],
+            [("cache-read-exceeds-input-tokens", "error")],
+        )
+        # Cached tokens are part of the total: equal or lower is fine, and
+        # a missing or non-numeric side cannot be compared.
+        for total, cached in ((100, 100), (100, 80), (None, 150), (100, None), ("100", 150)):
+            self.assertEqual(check_spans(parse_spans(json.dumps(payload(total, cached)))), [])
 
     def test_approval_warn_can_be_disabled(self):
         spans = parse_spans((ROOT / "examples" / "invalid-trace.json").read_text())

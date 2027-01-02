@@ -367,6 +367,31 @@ def _check_cost(span: Span) -> Iterable[Finding]:
         )
 
 
+def _check_cache_read_tokens(span: Span) -> Iterable[Finding]:
+    # gen_ai.usage.input_tokens is the total input token count, cached
+    # tokens included, so the cached part can never exceed the total.
+    total = span.attributes.get("gen_ai.usage.input_tokens")
+    cached = span.attributes.get("gen_ai.usage.cache_read.input_tokens")
+    if not (_is_number(total) and _is_number(cached)):
+        return
+    if float(cached) > float(total):
+        yield Finding(
+            severity="error",
+            rule="cache-read-exceeds-input-tokens",
+            span_id=span.span_id,
+            span_name=span.name,
+            message=(
+                f"gen_ai.usage.cache_read.input_tokens ({float(cached):g}) exceeds "
+                f"gen_ai.usage.input_tokens ({float(total):g})"
+            ),
+            fix=(
+                "Report gen_ai.usage.input_tokens as the total input tokens "
+                "including cached tokens, so it is at least "
+                "gen_ai.usage.cache_read.input_tokens."
+            ),
+        )
+
+
 def _check_orphans(spans: list[Span]) -> Iterable[Finding]:
     known_ids = {span.span_id for span in spans if span.span_id}
     for span in spans:
@@ -424,6 +449,7 @@ def check_spans(spans: list[Span], *, approval_warn: bool = True) -> list[Findin
         findings.extend(_check_finish_reason(span))
         findings.extend(_check_tool_span(span))
         findings.extend(_check_cost(span))
+        findings.extend(_check_cache_read_tokens(span))
         findings.extend(_check_approval(span, enabled=approval_warn))
     findings.extend(_check_orphans(spans))
     return findings

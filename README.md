@@ -64,6 +64,7 @@ OTLP attribute values (`stringValue`, `intValue`, `doubleValue`, `boolValue`,
 | `tool-name-missing` | error | An `execute_tool` span has no `gen_ai.tool.name` |
 | `cost-attribute-unreadable` | error | Cost is stored only in a custom key such as `hermes.cost.usage` |
 | `cost-not-numeric` | error | `gen_ai.usage.cost` is present but not numeric |
+| `cache-read-exceeds-input-tokens` | error | `gen_ai.usage.cache_read.input_tokens` is greater than `gen_ai.usage.input_tokens` |
 | `orphan-span` | error | `parentSpanId` points to a span absent from the file |
 | `approval-wait-mixed-with-execution` | warn | Approval wait is recorded on the `execute_tool` span itself |
 
@@ -75,6 +76,12 @@ and `error`. A few documented provider spellings (`tool_calls`,
 For cost, emit numeric `gen_ai.usage.cost` for a backend-readable USD total,
 or `langfuse.observation.cost_details` when targeting Langfuse. Custom cost
 keys may remain as metadata, but they should not be the only place cost lives.
+
+`gen_ai.usage.input_tokens` is the total input token count, cached tokens
+included, so `gen_ai.usage.cache_read.input_tokens` can never be larger than
+it. When it is, the exporter is likely reporting only the uncached part as
+the total, which understates input usage in every backend. Thanks to
+Dohyeon Kim for suggesting this check.
 
 ### Approval-wait contract
 
@@ -97,8 +104,8 @@ execution latency.
 - `examples/valid-trace.json` — root agent span, chat span, separate approval
   span, and tool span with standard attributes.
 - `examples/invalid-trace.json` — sanitized failure shapes: `toolUse`, custom
-  cost key, orphan parent, missing tool-call ID, and approval wait mixed into
-  tool execution.
+  cost key, cache-read tokens exceeding total input tokens, orphan parent,
+  missing tool-call ID, and approval wait mixed into tool execution.
 
 ## When NOT to use
 

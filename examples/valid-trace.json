@@ -85,6 +85,12 @@
                                     "value": {
                                         "doubleValue": 0.0012
                                     }
+                                },
+                                {
+                                    "key": "gen_ai.usage.cache_read.input_tokens",
+                                    "value": {
+                                        "intValue": "80"
+                                    }
                                 }
                             ],
                             "name": "chat demo-model",
